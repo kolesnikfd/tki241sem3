@@ -5,7 +5,7 @@
 namespace miit::algebra
 {
 	/**
-	* @brief Задание 1 
+	* @brief Задание 1
 	*/
 	class Task1 : public Exercise
 	{

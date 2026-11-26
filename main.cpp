@@ -8,7 +8,6 @@
 #include "Task2.h"
 
 #include <iostream>
-#include <memory>
 
 using namespace miit::algebra;
 
@@ -42,41 +41,24 @@ void printMenu()
 	std::cout << static_cast<int>(FillMode::Constant) << " - одним и тем же числом" << std::endl;
 }
 
-std::unique_ptr<Generator> chooseGenerator()
+void runExercises(Matrix<int>& matrix, const Generator& generator)
 {
-	printMenu();
+	Task1 task1(matrix, generator);
+	Task2 task2(matrix, generator);
 
-	int choice = 0;
-	std::cin >> choice;
+	task1.fillMatrix();
+	printMatrix("\nИсходная матрица:", matrix);
 
-	switch (static_cast<FillMode>(choice))
-	{
-		case FillMode::Random:
-		{
-			int min = 0;
-			int max = 0;
-			std::cout << "Введите границы диапазона (min max): ";
-			std::cin >> min >> max;
-			return std::make_unique<RandomGenerator>(min, max);
-		}
-		case FillMode::Keyboard:
-		{
-			std::cout << "Числа будете вводить по строкам, через пробел или Enter" << std::endl;
-			return std::make_unique<IStreamGenerator>(std::cin);
-		}
-		case FillMode::Constant:
-		{
-			int value = 0;
-			std::cout << "Введите число: ";
-			std::cin >> value;
-			return std::make_unique<ConstGenerator>(value);
-		}
-		case FillMode::Zeros:
-		default:
-		{
-			return std::make_unique<ZeroGenerator>();
-		}
-	}
+	task1.solve();
+	printMatrix("После задания 1 (кратные трём заменены нулём):", matrix);
+
+	task2.solve();
+	printMatrix("После задания 2 (удалены строки, где 2-й элемент > предпоследнего):", matrix);
+
+	Matrix<int> copy = matrix;
+	Matrix<int> other;
+	other = copy;
+	printMatrix("Копия итоговой матрицы:", other);
 }
 
 int main()
@@ -93,24 +75,47 @@ int main()
 	}
 
 	Matrix<int> matrix(static_cast<size_t>(n), static_cast<size_t>(m));
-	std::unique_ptr<Generator> generator = chooseGenerator();
 
-	Task1 task1(matrix, *generator);
-	Task2 task2(matrix, *generator);
+	printMenu();
+	int choice = 0;
+	std::cin >> choice;
 
-	task1.fillMatrix();
-	printMatrix("\nИсходная матрица:", matrix);
-
-	task1.solve();
-	printMatrix("После задания 1 (кратные трём заменены нулём):", matrix);
-
-	task2.solve();
-	printMatrix("После задания 2 (удалены строки, где 2-й элемент > предпоследнего):", matrix);
-
-	Matrix<int> copy = matrix;
-	Matrix<int> other;
-	other = copy;
-	printMatrix("Копия итоговой матрицы:", other);
+	switch (static_cast<FillMode>(choice))
+	{
+		case FillMode::Random:
+		{
+			int min = 0;
+			int max = 0;
+			std::cout << "Введите границы диапазона (min max): ";
+			std::cin >> min >> max;
+			RandomGenerator generator(min, max);
+			runExercises(matrix, generator);
+			break;
+		}
+		case FillMode::Keyboard:
+		{
+			std::cout << "Числа будете вводить по строкам, через пробел или Enter" << std::endl;
+			IStreamGenerator generator(std::cin);
+			runExercises(matrix, generator);
+			break;
+		}
+		case FillMode::Constant:
+		{
+			int value = 0;
+			std::cout << "Введите число: ";
+			std::cin >> value;
+			ConstGenerator generator(value);
+			runExercises(matrix, generator);
+			break;
+		}
+		case FillMode::Zeros:
+		default:
+		{
+			ZeroGenerator generator;
+			runExercises(matrix, generator);
+			break;
+		}
+	}
 
 	return 0;
 }
