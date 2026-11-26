@@ -5,7 +5,8 @@
 namespace miit::algebra
 {
 	/**
-	* @brief Задание 1
+	* @brief Задание 1 (вариант 12): заменить нулём элементы,
+	*        кратные трём, в каждом столбце матрицы.
 	*/
 	class Task1 : public Exercise
 	{

@@ -5,7 +5,7 @@
 namespace miit::algebra
 {
 	/**
-	* @brief Генератор, который всегда выдаёт одно и то же значение
+	* @brief Генератор, который всегда выдаёт одно и то же (константное) значение
 	*/
 	class ConstGenerator : public Generator
 	{

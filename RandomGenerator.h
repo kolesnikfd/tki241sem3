@@ -16,8 +16,8 @@ namespace miit::algebra
 
 		public:
 			/**
-			* @brief Конструктор.
-			* @param min Нижняя граница диапазона 
+			* @brief Конструктор
+			* @param min Нижняя граница диапазона
 			* @param max Верхняя граница диапазона
 			*/
 			RandomGenerator(const int min, const int max);

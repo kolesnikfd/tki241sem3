@@ -10,9 +10,9 @@
 namespace miit::algebra
 {
 	/**
-	* @brief Шаблонный класс двумерного массива 
+	* @brief Шаблонный класс двумерного массива
 	*        Данные хранятся в vector из строк
-	*        Класс не работает с вводом-выводом напрямую
+	*        Класс не работает с вводом-выводом напрямую: для вывода есть toString()
 	* @tparam T Тип элементов
 	*/
 	template <typename T>
@@ -82,7 +82,7 @@ namespace miit::algebra
 
 			/**
 			* @brief Заполнить матрицу числами из генератора
-			* @param generator Генератор
+			* @param generator Генератор, выдающий числа
 			*/
 			void fill(const Generator& generator);
 

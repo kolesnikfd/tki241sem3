@@ -5,7 +5,8 @@
 namespace miit::algebra
 {
 	/**
-	* @brief Задание 2 
+	* @brief Задание 2 (вариант 12): удалить все строки, в которых
+	*        второй элемент больше предпоследнего
 	*/
 	class Task2 : public Exercise
 	{

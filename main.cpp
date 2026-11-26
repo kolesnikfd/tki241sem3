@@ -41,24 +41,27 @@ void printMenu()
 	std::cout << static_cast<int>(FillMode::Constant) << " - одним и тем же числом" << std::endl;
 }
 
-void runExercises(Matrix<int>& matrix, const Generator& generator)
+void runExercises(const size_t rows, const size_t cols, const Generator& generator)
 {
-	Task1 task1(matrix, generator);
-	Task2 task2(matrix, generator);
+	Matrix<int> matrix1(rows, cols);
+	Matrix<int> matrix2(rows, cols);
 
-	task1.fillMatrix();
-	printMatrix("\nИсходная матрица:", matrix);
-
+	std::cout << "\nЗадание 1: заполнение матрицы" << std::endl;
+	Task1 task1(matrix1, generator);
+	printMatrix("Исходная матрица:", matrix1);
 	task1.solve();
-	printMatrix("После задания 1 (кратные трём заменены нулём):", matrix);
+	printMatrix("Кратные трём заменены нулём:", matrix1);
 
+	std::cout << "Задание 2: заполнение матрицы" << std::endl;
+	Task2 task2(matrix2, generator);
+	printMatrix("Исходная матрица:", matrix2);
 	task2.solve();
-	printMatrix("После задания 2 (удалены строки, где 2-й элемент > предпоследнего):", matrix);
+	printMatrix("Удалены строки, где 2-й элемент > предпоследнего:", matrix2);
 
-	Matrix<int> copy = matrix;
+	Matrix<int> copy = matrix2;
 	Matrix<int> other;
 	other = copy;
-	printMatrix("Копия итоговой матрицы:", other);
+	printMatrix("Копия итоговой матрицы задания 2:", other);
 }
 
 int main()
@@ -74,7 +77,8 @@ int main()
 		return 1;
 	}
 
-	Matrix<int> matrix(static_cast<size_t>(n), static_cast<size_t>(m));
+	size_t rows = static_cast<size_t>(n);
+	size_t cols = static_cast<size_t>(m);
 
 	printMenu();
 	int choice = 0;
@@ -89,14 +93,21 @@ int main()
 			std::cout << "Введите границы диапазона (min max): ";
 			std::cin >> min >> max;
 			RandomGenerator generator(min, max);
-			runExercises(matrix, generator);
+			runExercises(rows, cols, generator);
 			break;
 		}
 		case FillMode::Keyboard:
 		{
-			std::cout << "Числа будете вводить по строкам, через пробел или Enter" << std::endl;
+			std::cout << "Числа вводятся по строкам, через пробел или Enter. "
+				<< "Матрицу нужно ввести для каждого задания" << std::endl;
 			IStreamGenerator generator(std::cin);
-			runExercises(matrix, generator);
+			runExercises(rows, cols, generator);
+			break;
+		}
+		case FillMode::Zeros:
+		{
+			ZeroGenerator generator;
+			runExercises(rows, cols, generator);
 			break;
 		}
 		case FillMode::Constant:
@@ -105,15 +116,13 @@ int main()
 			std::cout << "Введите число: ";
 			std::cin >> value;
 			ConstGenerator generator(value);
-			runExercises(matrix, generator);
+			runExercises(rows, cols, generator);
 			break;
 		}
-		case FillMode::Zeros:
 		default:
 		{
-			ZeroGenerator generator;
-			runExercises(matrix, generator);
-			break;
+			std::cout << "Такого пункта меню нет" << std::endl;
+			return 1;
 		}
 	}
 
