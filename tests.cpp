@@ -16,6 +16,25 @@ using namespace miit::algebra;
 int failed = 0;
 int total = 0;
 
+bool nearInt(int actual, int expected);
+void check(bool condition, const std::string& name);
+Matrix<int> makeMatrix(size_t rows, size_t cols, const int* values);
+void testMatrix();
+void testGenerators();
+void testTask1();
+void testTask2();
+
+int main()
+{
+ testMatrix();
+ testGenerators();
+ testTask1();
+ testTask2();
+
+ std::cout << "\nПройдено: " << (total - failed) << " из " << total << std::endl;
+ return !failed ? 0 : 1;
+}
+
 bool nearInt(int actual, int expected)
 {
  return std::abs(actual - expected) < 1;
@@ -146,9 +165,10 @@ void testTask1()
  int values[] = { 3, 4, -6, 7,
                   5, 9, 10, 0,
                   -3, 1, 12, 8 };
- Matrix<int> matrix = makeMatrix(3, 4, values);
+ Matrix<int> matrix(3, 4);
 
  Task1 task(matrix, generator);
+ matrix = makeMatrix(3, 4, values);
  task.solve();
 
  int expected[] = { 0, 4, 0, 7,
@@ -165,17 +185,19 @@ void testTask2()
  int values[] = { 1, 9, 3, 0,
                   2, 1, 5, 0,
                   7, 4, 4, 1 };
- Matrix<int> matrix = makeMatrix(3, 4, values);
+ Matrix<int> matrix(3, 4);
 
  Task2 task(matrix, generator);
+ matrix = makeMatrix(3, 4, values);
  task.solve();
 
  check(nearInt(matrix.getRows(), 2), "Task2: количество оставшихся строк");
  check(nearInt(matrix[0][0], 2) && nearInt(matrix[1][0], 7), "Task2: остались нужные строки");
  int values2[] = { 0, 5, 1, 0,
                    0, 6, 2, 0 };
- Matrix<int> matrix2 = makeMatrix(2, 4, values2);
+ Matrix<int> matrix2(2, 4);
  Task2 task2(matrix2, generator);
+ matrix2 = makeMatrix(2, 4, values2);
  task2.solve();
  check(nearInt(matrix2.getRows(), 0), "Task2: удаление всех строк");
 
@@ -183,15 +205,4 @@ void testTask2()
  Task2 task3(matrix3, generator);
  task3.solve();
  check(nearInt(matrix3.getRows(), 2), "Task2: один столбец, матрица не меняется");
-}
-
-int main()
-{
- testMatrix();
- testGenerators();
- testTask1();
- testTask2();
-
- std::cout << "\nПройдено: " << (total - failed) << " из " << total << std::endl;
- return !failed ? 0 : 1;
 }

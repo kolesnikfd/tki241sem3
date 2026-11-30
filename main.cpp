@@ -19,50 +19,9 @@ enum class FillMode
 	Constant = 4
 };
 
-void printMatrix(const std::string& title, const Matrix<int>& matrix)
-{
-	std::cout << title << std::endl;
-	if (matrix.getRows() == 0)
-	{
-		std::cout << "(пустая матрица)" << std::endl;
-	}
-	else
-	{
-		std::cout << matrix << std::endl;
-	}
-}
-
-void printMenu()
-{
-	std::cout << "Как заполнить матрицу?" << std::endl;
-	std::cout << static_cast<int>(FillMode::Random) << " - случайными числами" << std::endl;
-	std::cout << static_cast<int>(FillMode::Keyboard) << " - с клавиатуры" << std::endl;
-	std::cout << static_cast<int>(FillMode::Zeros) << " - нулями" << std::endl;
-	std::cout << static_cast<int>(FillMode::Constant) << " - одним и тем же числом" << std::endl;
-}
-
-void runExercises(const size_t rows, const size_t cols, const Generator& generator)
-{
-	Matrix<int> matrix1(rows, cols);
-	Matrix<int> matrix2(rows, cols);
-
-	std::cout << "\nЗадание 1: заполнение матрицы" << std::endl;
-	Task1 task1(matrix1, generator);
-	printMatrix("Исходная матрица:", matrix1);
-	task1.solve();
-	printMatrix("Кратные трём заменены нулём:", matrix1);
-
-	std::cout << "Задание 2: заполнение матрицы" << std::endl;
-	Task2 task2(matrix2, generator);
-	printMatrix("Исходная матрица:", matrix2);
-	task2.solve();
-	printMatrix("Удалены строки, где 2-й элемент > предпоследнего:", matrix2);
-
-	Matrix<int> copy = matrix2;
-	Matrix<int> other;
-	other = copy;
-	printMatrix("Копия итоговой матрицы задания 2:", other);
-}
+void printMatrix(const std::string& title, const Matrix<int>& matrix);
+void printMenu();
+void runExercises(const size_t rows, const size_t cols, const Generator& generator);
 
 int main()
 {
@@ -127,4 +86,49 @@ int main()
 	}
 
 	return 0;
+}
+
+void printMatrix(const std::string& title, const Matrix<int>& matrix)
+{
+	std::cout << title << std::endl;
+	if (matrix.getRows() == 0)
+	{
+		std::cout << "(пустая матрица)" << std::endl;
+	}
+	else
+	{
+		std::cout << matrix << std::endl;
+	}
+}
+
+void printMenu()
+{
+	std::cout << "Как заполнить матрицу?" << std::endl;
+	std::cout << static_cast<int>(FillMode::Random) << " - случайными числами" << std::endl;
+	std::cout << static_cast<int>(FillMode::Keyboard) << " - с клавиатуры" << std::endl;
+	std::cout << static_cast<int>(FillMode::Zeros) << " - нулями" << std::endl;
+	std::cout << static_cast<int>(FillMode::Constant) << " - одним и тем же числом" << std::endl;
+}
+
+void runExercises(const size_t rows, const size_t cols, const Generator& generator)
+{
+	Matrix<int> matrix1(rows, cols);
+	Matrix<int> matrix2(rows, cols);
+
+	std::cout << "\nЗадание 1: заполнение матрицы" << std::endl;
+	Task1 task1(matrix1, generator);
+	printMatrix("Исходная матрица:", matrix1);
+	task1.solve();
+	printMatrix("Кратные трём заменены нулём:", matrix1);
+
+	std::cout << "Задание 2: заполнение матрицы" << std::endl;
+	Task2 task2(matrix2, generator);
+	printMatrix("Исходная матрица:", matrix2);
+	task2.solve();
+	printMatrix("Удалены строки, где 2-й элемент > предпоследнего:", matrix2);
+
+	Matrix<int> copy = matrix2;
+	Matrix<int> other;
+	other = copy;
+	printMatrix("Копия итоговой матрицы задания 2:", other);
 }
