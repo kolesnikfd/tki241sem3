@@ -5,12 +5,14 @@
 #include "Catalog.h"
 
 #include <iostream>
-#include <memory>
 #include <string>
 #include <vector>
 
 using namespace miit::algebra;
 
+/**
+* @brief Пункты меню справочной библиотеки
+*/
 enum class MenuItem
 {
 	Exit = 0,
@@ -22,80 +24,60 @@ enum class MenuItem
 	ShowLocation = 6
 };
 
-void fillCollection(std::vector<std::unique_ptr<Publication>>& collection)
-{
-	collection.push_back(std::make_unique<Book>(
-		"Война и мир", std::vector<std::string>{ "Толстой Л.Н." },
-		"Классика", "Азбука", 2018, 1, 1));
+/**
+* @brief Вывод всех изданий коллекции
+* @param collection Коллекция изданий
+*/
+void printCollection(const std::vector<const Publication*>& collection);
 
-	collection.push_back(std::make_unique<Book>(
-		"Мастер и Маргарита", std::vector<std::string>{ "Булгаков М.А." },
-		"Классика", "Азбука", 2019, 1, 2));
+/**
+* @brief Вывод результата поиска с заголовком. Если ничего не найдено, выводит сообщение
+* @param title Заголовок результата
+* @param found Найденные издания
+*/
+void printResult(const std::string& title, const std::vector<const Publication*>& found);
 
-	collection.push_back(std::make_unique<Book>(
-		"Трудно быть богом", std::vector<std::string>{ "Стругацкий А.Н.", "Стругацкий Б.Н." },
-		"Фантастика", "АСТ", 2017, 2, 1));
+/**
+* @brief Ввод строки после вывода приглашения
+* @param prompt Текст приглашения к вводу
+* @return Введённая строка
+*/
+std::string readLine(const std::string& prompt);
 
-	collection.push_back(std::make_unique<Textbook>(
-		"Программирование на C++", std::vector<std::string>{ "Страуструп Б." },
-		"Программирование", "Диалектика", 2020, 3, 1, "Объектно-ориентированное программирование"));
+/**
+* @brief Печать меню справочной библиотеки
+*/
+void printMenu();
 
-	collection.push_back(std::make_unique<Textbook>(
-		"Дискретная математика", std::vector<std::string>{ "Новиков Ф.А.", "Иванов И.И." },
-		"Математика", "Питер", 2016, 3, 2, "Дискретная математика"));
-
-	collection.push_back(std::make_unique<Magazine>(
-		"Наука и жизнь", std::vector<std::string>{},
-		"Научно-популярный", "Правда", 2023, 4, 1, 5));
-}
-
-void printCollection(const std::vector<std::unique_ptr<Publication>>& collection)
-{
-	for (size_t i = 0; i < collection.size(); i++)
-	{
-		std::cout << collection[i]->toString() << std::endl;
-	}
-}
-
-void printResult(const std::string& title, const std::vector<const Publication*>& found)
-{
-	std::cout << title << std::endl;
-	if (found.empty())
-	{
-		std::cout << "Ничего не найдено" << std::endl;
-	}
-	else
-	{
-		std::cout << Catalog::listToString(found);
-	}
-}
-
-std::string readLine(const std::string& prompt)
-{
-	std::string line;
-	std::cout << prompt;
-	std::cin >> std::ws;
-	std::getline(std::cin, line);
-	return line;
-}
-
-void printMenu()
-{
-	std::cout << "Справочная библиотеки" << std::endl;
-	std::cout << static_cast<int>(MenuItem::ShowAll) << " - показать все издания" << std::endl;
-	std::cout << static_cast<int>(MenuItem::FindByTitle) << " - найти по названию" << std::endl;
-	std::cout << static_cast<int>(MenuItem::FindByAuthor) << " - найти труды автора" << std::endl;
-	std::cout << static_cast<int>(MenuItem::FindByTopic) << " - найти по тематике" << std::endl;
-	std::cout << static_cast<int>(MenuItem::FindByPublisher) << " - найти по издательству" << std::endl;
-	std::cout << static_cast<int>(MenuItem::ShowLocation) << " - узнать местонахождение книги" << std::endl;
-	std::cout << static_cast<int>(MenuItem::Exit) << " - выход" << std::endl;
-	std::cout << "Ваш выбор: ";
-}
-
+/**
+* @brief Точка входа в демонстрационную программу. Создаёт издания, коллекцию указателей на них и каталог, затем в цикле выводит меню и выполняет выбранный поиск до выхода
+* @return 0 при завершении программы
+*/
 int main()
 {
-	std::vector<std::unique_ptr<Publication>> collection;
-	fillCollection(collection);
+	Book warAndPeace("Война и мир", std::vector<std::string>{ "Толстой Л.Н." },
+		"Классика", "Азбука", 2018, 1, 1);
+
+	Book masterAndMargarita("Мастер и Маргарита", std::vector<std::string>{ "Булгаков М.А." },
+		"Классика", "Азбука", 2019, 1, 2);
+
+	Book hardToBeAGod("Трудно быть богом", std::vector<std::string>{ "Стругацкий А.Н.", "Стругацкий Б.Н." },
+		"Фантастика", "АСТ", 2017, 2, 1);
+
+	Textbook cppTextbook("Программирование на C++", std::vector<std::string>{ "Страуструп Б." },
+		"Программирование", "Диалектика", 2020, 3, 1, "Объектно-ориентированное программирование");
+
+	Textbook discreteMath("Дискретная математика", std::vector<std::string>{ "Новиков Ф.А.", "Иванов И.И." },
+		"Математика", "Питер", 2016, 3, 2, "Дискретная математика");
+
+	Magazine scienceAndLife("Наука и жизнь", std::vector<std::string>{},
+		"Научно-популярный", "Правда", 2023, 4, 1, 5);
+
+	std::vector<const Publication*> collection =
+	{
+		&warAndPeace, &masterAndMargarita, &hardToBeAGod,
+		&cppTextbook, &discreteMath, &scienceAndLife
+	};
 
 	std::cout << "Все издания библиотеки:" << std::endl;
 	printCollection(collection);
@@ -174,4 +156,47 @@ int main()
 	}
 
 	return 0;
+}
+
+void printCollection(const std::vector<const Publication*>& collection)
+{
+	for (size_t i = 0; i < collection.size(); i++)
+	{
+		std::cout << collection[i]->toString() << std::endl;
+	}
+}
+
+void printResult(const std::string& title, const std::vector<const Publication*>& found)
+{
+	std::cout << title << std::endl;
+	if (found.empty())
+	{
+		std::cout << "Ничего не найдено" << std::endl;
+	}
+	else
+	{
+		std::cout << Catalog::listToString(found);
+	}
+}
+
+std::string readLine(const std::string& prompt)
+{
+	std::string line;
+	std::cout << prompt;
+	std::cin >> std::ws;
+	std::getline(std::cin, line);
+	return line;
+}
+
+void printMenu()
+{
+	std::cout << "Справочная библиотеки" << std::endl;
+	std::cout << static_cast<int>(MenuItem::ShowAll) << " - показать все издания" << std::endl;
+	std::cout << static_cast<int>(MenuItem::FindByTitle) << " - найти по названию" << std::endl;
+	std::cout << static_cast<int>(MenuItem::FindByAuthor) << " - найти труды автора" << std::endl;
+	std::cout << static_cast<int>(MenuItem::FindByTopic) << " - найти по тематике" << std::endl;
+	std::cout << static_cast<int>(MenuItem::FindByPublisher) << " - найти по издательству" << std::endl;
+	std::cout << static_cast<int>(MenuItem::ShowLocation) << " - узнать местонахождение книги" << std::endl;
+	std::cout << static_cast<int>(MenuItem::Exit) << " - выход" << std::endl;
+	std::cout << "Ваш выбор: ";
 }

@@ -2,23 +2,20 @@
 
 #include "Publication.h"
 #include <cstddef>
-#include <memory>
 #include <string>
 #include <vector>
 
 namespace miit::algebra
 {
 	/**
-	* @brief Справочная библиотеки: поиск изданий по названию, автору, тематике,
-	*        издательству и выдача местонахождения на полке
-	*        Каталог не владеет изданиями: он хранит ссылку на коллекцию,
-	*        которая должна существовать, пока существует каталог
+	* @brief Справочная библиотеки: поиск изданий по названию, автору, тематике, издательству и выдача местонахождения на полке
+	*        Каталог не владеет изданиями: он хранит ссылку на коллекцию указателей, коллекция и сами издания должны существовать, пока существует каталог
 	*        Поиск выполняется по вхождению подстроки с учётом регистра
 	*/
 	class Catalog
 	{
 		private:
-			const std::vector<std::unique_ptr<Publication>>& items;
+			const std::vector<const Publication*>& items;
 
 			/**
 			* @brief Проверить, что строка text содержит подстроку part
@@ -28,9 +25,9 @@ namespace miit::algebra
 		public:
 			/**
 			* @brief Конструктор
-			* @param items Коллекция изданий (объекты наследников через указатель на базовый класс)
+			* @param items Коллекция указателей на издания
 			*/
-			Catalog(const std::vector<std::unique_ptr<Publication>>& items);
+			Catalog(const std::vector<const Publication*>& items);
 
 			/**
 			* @brief Количество изданий в каталоге
@@ -43,8 +40,7 @@ namespace miit::algebra
 			std::vector<const Publication*> findByTitle(const std::string& title) const;
 
 			/**
-			* @brief Найти труды автора. Учитывает соавторство: издание подходит,
-			*        если автор указан среди любых его авторов
+			* @brief Найти труды автора. Учитывает соавторство: издание подходит, если автор указан среди любых его авторов
 			*/
 			std::vector<const Publication*> findByAuthor(const std::string& author) const;
 

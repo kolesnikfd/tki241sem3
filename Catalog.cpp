@@ -1,6 +1,6 @@
 #include "Catalog.h"
 
-miit::algebra::Catalog::Catalog(const std::vector<std::unique_ptr<Publication>>& items)
+miit::algebra::Catalog::Catalog(const std::vector<const Publication*>& items)
 	: items{ items }
 {
 }
@@ -22,7 +22,7 @@ std::vector<const miit::algebra::Publication*> miit::algebra::Catalog::findByTit
 	{
 		if (contains(this->items[i]->getTitle(), title))
 		{
-			result.push_back(this->items[i].get());
+			result.push_back(this->items[i]);
 		}
 	}
 	return result;
@@ -38,7 +38,7 @@ std::vector<const miit::algebra::Publication*> miit::algebra::Catalog::findByAut
 		{
 			if (contains(authors[j], author))
 			{
-				result.push_back(this->items[i].get());
+				result.push_back(this->items[i]);
 				break;
 			}
 		}
@@ -53,7 +53,7 @@ std::vector<const miit::algebra::Publication*> miit::algebra::Catalog::findByTop
 	{
 		if (contains(this->items[i]->getTopic(), topic))
 		{
-			result.push_back(this->items[i].get());
+			result.push_back(this->items[i]);
 		}
 	}
 	return result;
@@ -66,7 +66,7 @@ std::vector<const miit::algebra::Publication*> miit::algebra::Catalog::findByPub
 	{
 		if (contains(this->items[i]->getPublisher(), publisher))
 		{
-			result.push_back(this->items[i].get());
+			result.push_back(this->items[i]);
 		}
 	}
 	return result;
