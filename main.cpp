@@ -11,6 +11,9 @@
 
 using namespace miit::algebra;
 
+/**
+* @brief Способы заполнения матрицы
+*/
 enum class FillMode
 {
 	Random = 1,
@@ -19,10 +22,30 @@ enum class FillMode
 	Constant = 4
 };
 
+/**
+* @brief Вывод матрицы с заголовком. Для пустой матрицы выводит сообщение
+* @param title Заголовок, который печатается перед матрицей
+* @param matrix Матрица для вывода
+*/
 void printMatrix(const std::string& title, const Matrix<int>& matrix);
+
+/**
+* @brief Печать меню выбора способа заполнения матрицы
+*/
 void printMenu();
+
+/**
+* @brief Выполнение обоих заданий. У каждого задания своя матрица, она заполняется в конструкторе задания. Результат каждого шага выводится на экран
+* @param rows Количество строк матриц
+* @param cols Количество столбцов матриц
+* @param generator Генератор, которым заполняются матрицы
+*/
 void runExercises(const size_t rows, const size_t cols, const Generator& generator);
 
+/**
+* @brief Точка входа в программу. Запрашивает размеры матрицы и способ заполнения, создаёт нужный генератор и запускает выполнение заданий
+* @return 0 при успешном завершении, 1 при неверных размерах или пункте меню
+*/
 int main()
 {
 	int n = 0;
