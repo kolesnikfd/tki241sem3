@@ -1,4 +1,3 @@
-#include "Publication.h"
 #include "Book.h"
 #include "Textbook.h"
 #include "Magazine.h"
@@ -10,47 +9,49 @@
 
 using namespace miit::algebra;
 
-Book warAndPeace("Война и мир", std::vector<std::string>{ "Толстой Л.Н." },
-	"Классика", "Азбука", 2018, 1, 1);
-
-Book hardToBeAGod("Трудно быть богом", std::vector<std::string>{ "Стругацкий А.Н.", "Стругацкий Б.Н." },
-	"Фантастика", "АСТ", 2017, 2, 1);
-
-Textbook discreteMath("Дискретная математика", std::vector<std::string>{ "Новиков Ф.А.", "Стругацкий А.Н." },
-	"Математика", "Питер", 2016, 3, 2, "Дискретная математика");
-
-Magazine scienceAndLife("Наука и жизнь", std::vector<std::string>{},
-	"Классика", "Азбука", 2023, 4, 1, 5);
-
-const std::vector<const Publication*> collection =
-{
-	&warAndPeace, &hardToBeAGod, &discreteMath, &scienceAndLife
-};
-
 int failed = 0;
 int total = 0;
 
+const std::vector<Book> books =
+{
+	Book("Война и мир", std::vector<std::string>{ "Толстой Л.Н." },
+		"Классика", "Азбука", 2018, 1, 1),
+	Book("Трудно быть богом", std::vector<std::string>{ "Стругацкий А.Н.", "Стругацкий Б.Н." },
+		"Фантастика", "АСТ", 2017, 2, 1)
+};
+
+const std::vector<Textbook> textbooks =
+{
+	Textbook("Дискретная математика", std::vector<std::string>{ "Новиков Ф.А.", "Стругацкий А.Н." },
+		"Математика", "Питер", 2016, 3, 2, "Дискретная математика")
+};
+
+const std::vector<Magazine> magazines =
+{
+	Magazine("Наука и жизнь", std::vector<std::string>{},
+		"Классика", "Азбука", 2023, 4, 1, 5)
+};
+
 bool nearSize(const size_t actual, const size_t expected);
 bool contains(const std::string& text, const std::string& part);
+size_t countItems(const std::string& text);
 void check(bool condition, const std::string& name);
 void testPublications();
-void testPolymorphism();
+void testListAll();
 void testFindByTitle();
 void testFindByAuthor();
 void testFindByTopicAndPublisher();
 void testLocation();
-void testListToString();
 void testEmptyCatalog();
 
 int main()
 {
 	testPublications();
-	testPolymorphism();
+	testListAll();
 	testFindByTitle();
 	testFindByAuthor();
 	testFindByTopicAndPublisher();
 	testLocation();
-	testListToString();
 	testEmptyCatalog();
 
 	std::cout << "\nПройдено: " << (total - failed) << " из " << total << std::endl;
@@ -65,6 +66,19 @@ bool nearSize(const size_t actual, const size_t expected)
 bool contains(const std::string& text, const std::string& part)
 {
 	return text.find(part) != std::string::npos;
+}
+
+// Каждое издание в описании содержит одну строку "Расположение:", по ним считаем издания
+size_t countItems(const std::string& text)
+{
+	size_t count = 0;
+	size_t position = text.find("Расположение:");
+	while (position != std::string::npos)
+	{
+		count++;
+		position = text.find("Расположение:", position + 1);
+	}
+	return count;
 }
 
 void check(bool condition, const std::string& name)
@@ -114,79 +128,74 @@ void testPublications()
 	check(contains(magazine.toString(), "Номер выпуска: 5"), "Magazine: toString содержит номер выпуска");
 }
 
-void testPolymorphism()
+void testListAll()
 {
+	Catalog catalog(books, textbooks, magazines);
+	std::string text = catalog.listAll();
 
-	check(nearSize(collection.size(), 4), "Коллекция: размер");
-	check(!collection[0]->getKind().compare("Книга"), "Полиморфизм: Book через базовый класс");
-	check(!collection[2]->getKind().compare("Учебник"), "Полиморфизм: Textbook через базовый класс");
-	check(!collection[3]->getKind().compare("Журнал"), "Полиморфизм: Magazine через базовый класс");
-	check(contains(collection[2]->toString(), "Дисциплина:"), "Полиморфизм: toString наследника");
+	check(nearSize(catalog.getCount(), 4), "Catalog: количество изданий");
+	check(nearSize(countItems(text), 4), "listAll: все издания в описании");
+	check(contains(text, "[Книга] Война и мир"), "listAll: книга");
+	check(contains(text, "[Учебник] Дискретная математика"), "listAll: учебник");
+	check(contains(text, "[Журнал] Наука и жизнь"), "listAll: журнал");
 }
 
 void testFindByTitle()
 {
-	Catalog catalog(collection);
+	Catalog catalog(books, textbooks, magazines);
 
-	check(nearSize(catalog.getCount(), 4), "Catalog: количество изданий");
-
-	std::vector<const Publication*> found = catalog.findByTitle("Война");
-	check(nearSize(found.size(), 1) && !found[0]->getTitle().compare("Война и мир"), "findByTitle: часть названия");
+	std::string found = catalog.findByTitle("Война");
+	check(nearSize(countItems(found), 1) && contains(found, "Война и мир"), "findByTitle: часть названия");
 
 	check(catalog.findByTitle("Несуществующая").empty(), "findByTitle: ничего не найдено");
 }
 
 void testFindByAuthor()
 {
-	Catalog catalog(collection);
+	Catalog catalog(books, textbooks, magazines);
 
-	std::vector<const Publication*> found = catalog.findByAuthor("Стругацкий А.Н.");
-	check(nearSize(found.size(), 2), "findByAuthor: учитывает соавторство");
-	check(!found[0]->getTitle().compare("Трудно быть богом") && !found[1]->getTitle().compare("Дискретная математика"),
+	std::string found = catalog.findByAuthor("Стругацкий А.Н.");
+	check(nearSize(countItems(found), 2), "findByAuthor: учитывает соавторство");
+	check(contains(found, "Трудно быть богом") && contains(found, "Дискретная математика"),
 		"findByAuthor: найдены нужные труды");
 
-	check(nearSize(catalog.findByAuthor("Стругацкий Б.Н.").size(), 1), "findByAuthor: второй соавтор");
+	check(nearSize(countItems(catalog.findByAuthor("Стругацкий Б.Н.")), 1), "findByAuthor: второй соавтор");
 	check(catalog.findByAuthor("Неизвестный").empty(), "findByAuthor: автор не найден");
 }
 
 void testFindByTopicAndPublisher()
 {
-	Catalog catalog(collection);
+	Catalog catalog(books, textbooks, magazines);
 
-	check(nearSize(catalog.findByTopic("Классика").size(), 2), "findByTopic: книга и журнал одной тематики");
+	std::string byTopic = catalog.findByTopic("Классика");
+	check(nearSize(countItems(byTopic), 2), "findByTopic: книга и журнал одной тематики");
+	check(contains(byTopic, "Война и мир") && contains(byTopic, "Наука и жизнь"), "findByTopic: найдены нужные издания");
 	check(catalog.findByTopic("Кулинария").empty(), "findByTopic: ничего не найдено");
 
-	std::vector<const Publication*> found = catalog.findByPublisher("Азбука");
-	check(nearSize(found.size(), 2), "findByPublisher: два издания издательства");
+	check(nearSize(countItems(catalog.findByPublisher("Азбука")), 2), "findByPublisher: два издания издательства");
 	check(catalog.findByPublisher("Нет такого").empty(), "findByPublisher: ничего не найдено");
 }
 
 void testLocation()
 {
-	Catalog catalog(collection);
+	Catalog catalog(books, textbooks, magazines);
 
 	check(!catalog.getLocation("Трудно быть богом").compare("Трудно быть богом: стеллаж 2, полка 1\n"),
 		"getLocation: местонахождение книги");
+	check(!catalog.getLocation("Дискретная").compare("Дискретная математика: стеллаж 3, полка 2\n"),
+		"getLocation: местонахождение учебника");
 	check(catalog.getLocation("Нет такой").empty(), "getLocation: книга не найдена");
-}
-
-void testListToString()
-{
-	Catalog catalog(collection);
-
-	std::string text = Catalog::listToString(catalog.findByTitle("Наука"));
-	check(contains(text, "[Журнал] Наука и жизнь"), "listToString: описание найденного издания");
-
-	std::vector<const Publication*> empty;
-	check(Catalog::listToString(empty).empty(), "listToString: пустой список");
 }
 
 void testEmptyCatalog()
 {
-	std::vector<const Publication*> emptyCollection;
-	Catalog catalog(emptyCollection);
+	std::vector<Book> noBooks;
+	std::vector<Textbook> noTextbooks;
+	std::vector<Magazine> noMagazines;
+	Catalog catalog(noBooks, noTextbooks, noMagazines);
 
 	check(nearSize(catalog.getCount(), 0), "Пустой каталог: размер");
+	check(catalog.listAll().empty(), "Пустой каталог: список изданий");
 	check(catalog.findByTitle("Война").empty(), "Пустой каталог: поиск по названию");
 	check(catalog.findByAuthor("Толстой").empty(), "Пустой каталог: поиск по автору");
 	check(catalog.getLocation("Война").empty(), "Пустой каталог: местонахождение");

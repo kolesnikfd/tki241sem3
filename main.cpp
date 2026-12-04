@@ -1,4 +1,3 @@
-#include "Publication.h"
 #include "Book.h"
 #include "Textbook.h"
 #include "Magazine.h"
@@ -25,17 +24,11 @@ enum class MenuItem
 };
 
 /**
-* @brief Вывод всех изданий коллекции
-* @param collection Коллекция изданий
-*/
-void printCollection(const std::vector<const Publication*>& collection);
-
-/**
 * @brief Вывод результата поиска с заголовком. Если ничего не найдено, выводит сообщение
 * @param title Заголовок результата
-* @param found Найденные издания
+* @param found Описание найденных изданий (пустая строка, если ничего не найдено)
 */
-void printResult(const std::string& title, const std::vector<const Publication*>& found);
+void printResult(const std::string& title, const std::string& found);
 
 /**
 * @brief Ввод строки после вывода приглашения
@@ -50,39 +43,39 @@ std::string readLine(const std::string& prompt);
 void printMenu();
 
 /**
-* @brief Точка входа в демонстрационную программу. Создаёт издания, коллекцию указателей на них и каталог, затем в цикле выводит меню и выполняет выбранный поиск до выхода
+* @brief Точка входа в демонстрационную программу. Создаёт списки книг, учебников и журналов и каталог, затем в цикле выводит меню и выполняет выбранный поиск до выхода
 * @return 0 при завершении программы
 */
 int main()
 {
-	Book warAndPeace("Война и мир", std::vector<std::string>{ "Толстой Л.Н." },
-		"Классика", "Азбука", 2018, 1, 1);
-
-	Book masterAndMargarita("Мастер и Маргарита", std::vector<std::string>{ "Булгаков М.А." },
-		"Классика", "Азбука", 2019, 1, 2);
-
-	Book hardToBeAGod("Трудно быть богом", std::vector<std::string>{ "Стругацкий А.Н.", "Стругацкий Б.Н." },
-		"Фантастика", "АСТ", 2017, 2, 1);
-
-	Textbook cppTextbook("Программирование на C++", std::vector<std::string>{ "Страуструп Б." },
-		"Программирование", "Диалектика", 2020, 3, 1, "Объектно-ориентированное программирование");
-
-	Textbook discreteMath("Дискретная математика", std::vector<std::string>{ "Новиков Ф.А.", "Иванов И.И." },
-		"Математика", "Питер", 2016, 3, 2, "Дискретная математика");
-
-	Magazine scienceAndLife("Наука и жизнь", std::vector<std::string>{},
-		"Научно-популярный", "Правда", 2023, 4, 1, 5);
-
-	std::vector<const Publication*> collection =
+	std::vector<Book> books =
 	{
-		&warAndPeace, &masterAndMargarita, &hardToBeAGod,
-		&cppTextbook, &discreteMath, &scienceAndLife
+		Book("Война и мир", std::vector<std::string>{ "Толстой Л.Н." },
+			"Классика", "Азбука", 2018, 1, 1),
+		Book("Мастер и Маргарита", std::vector<std::string>{ "Булгаков М.А." },
+			"Классика", "Азбука", 2019, 1, 2),
+		Book("Трудно быть богом", std::vector<std::string>{ "Стругацкий А.Н.", "Стругацкий Б.Н." },
+			"Фантастика", "АСТ", 2017, 2, 1)
 	};
 
-	std::cout << "Все издания библиотеки:" << std::endl;
-	printCollection(collection);
+	std::vector<Textbook> textbooks =
+	{
+		Textbook("Программирование на C++", std::vector<std::string>{ "Страуструп Б." },
+			"Программирование", "Диалектика", 2020, 3, 1, "Объектно-ориентированное программирование"),
+		Textbook("Дискретная математика", std::vector<std::string>{ "Новиков Ф.А.", "Иванов И.И." },
+			"Математика", "Питер", 2016, 3, 2, "Дискретная математика")
+	};
 
-	Catalog catalog(collection);
+	std::vector<Magazine> magazines =
+	{
+		Magazine("Наука и жизнь", std::vector<std::string>{},
+			"Научно-популярный", "Правда", 2023, 4, 1, 5)
+	};
+
+	Catalog catalog(books, textbooks, magazines);
+
+	std::cout << "Все издания библиотеки:" << std::endl;
+	std::cout << catalog.listAll();
 
 	bool running = true;
 	while (running)
@@ -100,7 +93,7 @@ int main()
 		{
 			case MenuItem::ShowAll:
 			{
-				printCollection(collection);
+				std::cout << catalog.listAll();
 				break;
 			}
 			case MenuItem::FindByTitle:
@@ -158,15 +151,7 @@ int main()
 	return 0;
 }
 
-void printCollection(const std::vector<const Publication*>& collection)
-{
-	for (size_t i = 0; i < collection.size(); i++)
-	{
-		std::cout << collection[i]->toString() << std::endl;
-	}
-}
-
-void printResult(const std::string& title, const std::vector<const Publication*>& found)
+void printResult(const std::string& title, const std::string& found)
 {
 	std::cout << title << std::endl;
 	if (found.empty())
@@ -175,7 +160,7 @@ void printResult(const std::string& title, const std::vector<const Publication*>
 	}
 	else
 	{
-		std::cout << Catalog::listToString(found);
+		std::cout << found;
 	}
 }
 
